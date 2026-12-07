@@ -1,0 +1,48 @@
+/* =====================================================================
+   v4 accessibility & readability fixes (loaded last)
+   From a ui-ux-pro-max checklist review (contrast 4.5:1 for normal text,
+   no text under 11px, readable data). Screen only: print is untouched.
+   ===================================================================== */
+@media screen {
+
+  /* 1. Muted grey text was 3.7:1 on light cards (hints, KPI sub-lines, list captions).
+        Slightly darker grey reaches about 5:1 and looks the same at a glance. */
+  :root.v3[data-theme="light"]{ --ink-muted:#676b6f; }
+
+  /* 2. Smallest labels were 10-10.5px: lift them to 11px (tags, keyboard hints, filter labels, KPI labels) */
+  .v3 kbd,
+  .v3 .side-label,
+  .v3 #viewHome .kpi-src,
+  .v3 #viewHome .mod-tagline,
+  .v3 #viewModuleReports small,
+  .v3 #viewReportDetail #inlineFilterRow label,
+  .v3 #viewLeadSummary .kpi-lbl,
+  .v3 #viewLeadSummary .la-filters .grid > div > label{ font-size:11px !important; }
+  .v3 #viewLeadSummary #matrix thead th{ font-size:11px; }        /* screen table only; printouts keep their own size */
+  .v3 #viewLeadSummary #homeView span.text-\[10px\]{ font-size:11px; }
+
+  /* 3. Lead Summary: AVG/DAY numbers were light orange on a grey tint (2.3:1) */
+  :root.v3[data-theme="light"] #viewLeadSummary #matrix tr:not(.subtotal-row):not(.grand-row):not(.section-row) > td.avg{ color:#8a4b06; }
+
+  /* 4. Team colours used as text or behind white text were too light for small text.
+        Same hues, one step deeper (screen only). */
+  /* light theme: team names as coloured text */
+  :root.v3[data-theme="light"] #viewLeadSummary [style="color:#16a34a"]{ color:#15803d !important; }  /* D01 green  3.3 -> 5.0:1 */
+  :root.v3[data-theme="light"] #viewLeadSummary [style="color:#0ea5e9"]{ color:#0369a1 !important; }  /* WEBCO sky  2.8 -> 5.9:1 */
+  :root.v3[data-theme="light"] #viewLeadSummary [style="color:#db2777"]{ color:#be185d !important; }  /* D02 pink   4.1 -> 5.6:1 */
+  /* dark theme: lighter tints so they read on dark cards */
+  :root.v3[data-theme="dark"] #viewLeadSummary [style="color:#16a34a"]{ color:#4ade80 !important; }
+  :root.v3[data-theme="dark"] #viewLeadSummary [style="color:#db2777"]{ color:#f472b6 !important; }
+  :root.v3[data-theme="dark"] #viewLeadSummary [style="color:#2563eb"]{ color:#93c5fd !important; }
+  :root.v3[data-theme="dark"] #viewLeadSummary [style="color:#0ea5e9"]{ color:#7dd3fc !important; }
+  /* white text on team colour (share badges, team section rows in the tables) */
+  .v3 #viewLeadSummary [style*="background:#16a34a;color:#ffffff"]{ background:#15803d !important; }
+  .v3 #viewLeadSummary [style*="background:#db2777;color:#ffffff"]{ background:#be185d !important; }
+  .v3 #viewLeadSummary #matrix tr[style*="--row-bg:#16a34a"]{ --row-bg:#15803d !important; }   /* inline value needs !important to be replaced */
+  .v3 #viewLeadSummary #matrix tr[style*="--row-bg:#db2777"]{ --row-bg:#be185d !important; }
+
+  /* 5. Keyboard users: a clear focus ring everywhere the v3/v4 styles reset it */
+  .v3 :where(button, a[href], select, input, [role="button"], [tabindex]):focus-visible{
+    outline:2px solid var(--focus, #c8900b); outline-offset:2px;
+  }
+}

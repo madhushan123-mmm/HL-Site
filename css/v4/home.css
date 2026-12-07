@@ -1,0 +1,183 @@
+/* =====================================================================
+   v4 polish: Home page (#viewHome). Loaded after v3.css.
+   What it changes (screen only, print output is untouched):
+   1. Greeting: stronger headline, gold rule on the date, calmer buttons.
+   2. Hero card, Pinned + Recently opened: crisper tiles, hairline rows,
+      tidy empty states (the hero video / photo behaviour is not touched).
+   3. Section heads: gold marker, live-data badge style.
+   4. "At a glance" KPI cards: bigger figures, full-bleed sparklines with
+      a soft fade (gradient added by js/v4/home-live.js), hover lift.
+   5. Modules grid: rows always fill. The first card (Leads) is featured:
+      4 columns -> Leads spans 2; 3 columns -> Leads spans 3; 2 -> spans 2.
+      Uses a container query on #viewHome, so it follows the real content
+      width (sidebar open or collapsed).
+   Everything is scoped to #viewHome and uses the v3 tokens, so light and
+   dark both work.
+   ===================================================================== */
+
+@media screen{
+
+  /* ---------- 0. Container ---------- */
+  .v3 #viewHome{container:home / inline-size}
+
+  /* ---------- 1. Greeting ---------- */
+  #viewHome .greet{margin:6px 2px 26px; gap:20px 28px}
+  #viewHome .greet .eyebrow{display:inline-flex; align-items:center; gap:10px}
+  #viewHome .greet .eyebrow::before{content:""; width:20px; height:2px; border-radius:2px; background:currentColor; flex:none}
+  #viewHome .greet h1{font-size:clamp(1.9rem, 3vw, 2.6rem); font-weight:600; letter-spacing:-.028em; line-height:1.1; margin:10px 0 8px; color:var(--ink)}
+  #viewHome .greet p{font-size:15px; line-height:1.6; color:var(--ink-soft); max-width:44rem}
+  #viewHome .greet-actions{gap:10px}
+  #viewHome .greet-actions .btn3{height:44px; padding:0 18px; border-radius:10px}
+  #viewHome .greet-actions .btn3-primary{box-shadow:var(--shadow-sm)}
+  #viewHome .greet-actions .btn3:hover{transform:translateY(-1px); box-shadow:var(--shadow-md)}
+  #viewHome .greet-actions .btn3:active{transform:scale(.98)}
+
+  /* ---------- 2. Bento: hero, pinned, recent ---------- */
+  #viewHome .bento{gap:18px}
+  #viewHome .tile{border-color:color-mix(in srgb, var(--border) 90%, transparent); box-shadow:var(--shadow-sm)}
+  #viewHome .b-photo{box-shadow:var(--shadow-md)}
+  #viewHome .b-photo-cap h2{letter-spacing:-.02em}
+
+  #viewHome .b-pinned, #viewHome .b-recent{overflow:hidden}
+  #viewHome .b-pinned .tile-head, #viewHome .b-recent .tile-head{padding:15px 18px 13px; margin-bottom:6px;
+    border-bottom:1px solid color-mix(in srgb, var(--border) 80%, transparent)}
+  #viewHome .tile-head h3{font-size:14.5px; font-weight:600; gap:10px; color:var(--ink)}
+  #viewHome .tile-head h3 .icon{box-sizing:content-box; padding:6px; border-radius:8px; font-size:13px;
+    color:var(--gold); background:var(--gold-soft)}
+  #viewHome .tile-head .hint{font-size:12px; color:var(--ink-muted)}
+  #viewHome .tile-head .link{padding:4px 8px; border-radius:6px; transition:background .15s, color .15s}
+  #viewHome .tile-head .link:hover{background:var(--surface-2); color:var(--ink)}
+
+  #viewHome .q-list{padding:0 8px 10px}
+  #viewHome .q-item{position:relative; padding:10px; gap:12px; border-radius:10px; transition:background .15s var(--ease)}
+  /* hairline between rows, starting after the icon */
+  #viewHome .q-item + .q-item::before{content:""; position:absolute; left:56px; right:10px; top:0; height:1px;
+    background:color-mix(in srgb, var(--border) 85%, transparent); transition:opacity .15s}
+  #viewHome .q-item:hover::before, #viewHome .q-item:hover + .q-item::before,
+  #viewHome .q-item:focus-visible::before, #viewHome .q-item:focus-visible + .q-item::before{opacity:0}
+  #viewHome .q-item:hover{background:var(--surface-2)}
+  #viewHome .q-ic{box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--mod) 16%, transparent)}
+  #viewHome .q-txt b{font-size:13.5px; font-weight:700; letter-spacing:-.005em}
+  #viewHome .q-txt small{margin-top:1px}
+  #viewHome .q-go{opacity:.35; transform:none}
+  #viewHome .q-item:hover .q-go, #viewHome .q-item:focus-visible .q-go{opacity:1; transform:translateX(2px); color:var(--ink)}
+  #viewHome .q-empty{margin:4px 10px 8px; padding:16px; border:1px dashed var(--border-strong); border-radius:var(--r);
+    background:color-mix(in srgb, var(--surface-2) 55%, transparent); color:var(--ink-soft); font-size:13px}
+
+  /* ---------- 3. Section heads ---------- */
+  #viewHome .sec-head{margin:46px 2px 16px; padding-bottom:12px; border-bottom:1px solid color-mix(in srgb, var(--border) 75%, transparent)}
+  #viewHome .sec-head h2{display:flex; align-items:center; gap:10px; font-size:1.25rem; font-weight:600; letter-spacing:-.02em; color:var(--ink)}
+  #viewHome .sec-head h2::before{content:""; width:4px; height:18px; border-radius:2px; background:var(--gold-bright); flex:none}
+  #viewHome .sec-head p{margin:4px 0 0 14px; font-size:13px; color:var(--ink-muted)}
+  #viewHome .sec-head .tag{padding:4px 10px; font-size:11.5px; background:var(--surface); border-color:var(--border); color:var(--ink-soft); box-shadow:var(--shadow-xs); white-space:nowrap}
+  /* set by js/v4/home-live.js when the lead cards use Excel data */
+  #viewHome .sec-head .tag.hl-live .dot{width:7px; height:7px; border-radius:50%; flex:none; background:var(--good);
+    box-shadow:0 0 0 3px color-mix(in srgb, var(--good) 18%, transparent)}
+
+  /* ---------- 4. KPI cards ---------- */
+  #viewHome .kpis{gap:16px}
+  #viewHome .kpi{display:flex; flex-direction:column; padding:18px 18px 0; border-radius:var(--r-lg);
+    transition:transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s var(--ease)}
+  #viewHome .kpi::before{content:""; position:absolute; left:18px; right:18px; top:0; height:2px; border-radius:0 0 2px 2px;
+    background:var(--mod); opacity:.55; transition:opacity .25s, left .25s var(--ease), right .25s var(--ease)}
+  #viewHome .kpi:hover{transform:translateY(-2px); box-shadow:var(--shadow-md); border-color:color-mix(in srgb, var(--mod) 35%, var(--border))}
+  #viewHome .kpi:hover::before{opacity:1; left:0; right:0}
+  #viewHome .kpi-top{gap:10px; font-size:12.5px; font-weight:700; color:var(--ink-soft); letter-spacing:.005em}
+  #viewHome .kpi-top .q-ic{width:32px; height:32px; font-size:14px; border-radius:10px}
+  #viewHome .kpi-val{font-size:2.1rem; font-weight:600; letter-spacing:-.03em; line-height:1.05; margin:16px 0 8px; color:var(--ink)}
+  #viewHome .kpi-sub{flex-wrap:wrap; gap:6px 8px; font-size:12px; color:var(--ink-muted)}
+  #viewHome .kpi-sub > span:not(.delta){white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
+  #viewHome .delta{padding:2px 8px; font-size:11.5px}
+  /* the sparkline runs edge to edge along the bottom of the card */
+  #viewHome .kpi .spark{width:calc(100% + 36px); height:56px; margin:auto -18px 0; padding-top:16px; box-sizing:content-box}
+  #viewHome .kpi .spark .ln{stroke-width:2}
+  #viewHome .kpi .spark.hl-grad .ar{opacity:1}
+  #viewHome .kpi .spark .hl-s0{stop-color:var(--mod); stop-opacity:.22}
+  #viewHome .kpi .spark .hl-s1{stop-color:var(--mod); stop-opacity:0}
+  /* small "Excel" source chip on the lead cards (added by home-live.js) */
+  #viewHome .kpi-src{margin-left:auto; display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--good); white-space:nowrap}
+  #viewHome .kpi-src::before{content:""; width:6px; height:6px; border-radius:50%; background:currentColor}
+
+  /* ---------- 5. Module cards ---------- */
+  #viewHome .mods{grid-template-columns:minmax(0,1fr); gap:16px}
+  #viewHome .mod{padding:20px 20px 18px; border-radius:var(--r-lg)}
+  #viewHome .mod::after{height:2px}
+  #viewHome .mod .q-ic{width:46px; height:46px; font-size:19px; border-radius:13px}
+  #viewHome .mod-tagline{padding:3px 8px; border-radius:999px; background:var(--surface-2); color:var(--ink-soft); font-size:10px; letter-spacing:.12em}
+  #viewHome .mod h3{font-size:1.08rem; letter-spacing:-.015em; color:var(--ink)}
+  #viewHome .mod p{color:var(--ink-soft)}
+  #viewHome .mod-topics span{border:1px solid color-mix(in srgb, var(--border) 85%, transparent); background:color-mix(in srgb, var(--surface-2) 75%, transparent); padding:2px 8px}
+  #viewHome .mod-foot{border-top-color:color-mix(in srgb, var(--border) 80%, transparent)}
+  #viewHome .mod-bar{height:5px}
+
+  /* featured first card (Leads) */
+  #viewHome .mod:first-child{
+    background:
+      radial-gradient(520px 240px at 100% 0%, color-mix(in srgb, var(--mod) 9%, transparent), transparent 70%),
+      color-mix(in srgb, var(--surface) 86%, transparent);
+    border-color:color-mix(in srgb, var(--mod) 22%, var(--border))}
+  #viewHome .mod:first-child .q-ic{width:52px; height:52px; font-size:22px; border-radius:15px}
+  #viewHome .mod:first-child h3{font-size:1.35rem; margin-bottom:6px}
+  #viewHome .mod:first-child p{font-size:14px; max-width:52ch}
+  /* restore v3's hover (shadow + module-colour border); must come after
+     #viewHome .tile and the :first-child border so it wins */
+  #viewHome .mod:hover{box-shadow:var(--shadow-md); border-color:color-mix(in srgb, var(--mod) 40%, var(--border))}
+
+  /* rows always fill: 7 cards, the first one is wider */
+  @container home (min-width:600px){
+    #viewHome .mods{grid-template-columns:repeat(2, minmax(0,1fr))}
+    #viewHome .mod:first-child{grid-column:span 2}
+  }
+  @container home (min-width:880px){
+    #viewHome .mods{grid-template-columns:repeat(3, minmax(0,1fr))}
+    #viewHome .mod:first-child{grid-column:span 3}
+  }
+  @container home (min-width:1080px){
+    #viewHome .mods{grid-template-columns:repeat(4, minmax(0,1fr))}
+    #viewHome .mod:first-child{grid-column:span 2}
+  }
+
+  /* ---------- 6. Dark theme ---------- */
+  :root.v3[data-theme="dark"] #viewHome .tile{border-color:var(--border)}
+  :root.v3[data-theme="dark"] #viewHome .kpi::before,
+  :root.v3[data-theme="dark"] #viewHome .mod::after{background:color-mix(in srgb, var(--mod) 65%, #fff)}
+  :root.v3[data-theme="dark"] #viewHome .mod-bar i{background:color-mix(in srgb, var(--mod) 65%, #fff)}
+  :root.v3[data-theme="dark"] #viewHome .kpi .spark .hl-s0{stop-color:color-mix(in srgb, var(--mod) 60%, #fff); stop-opacity:.18}
+  :root.v3[data-theme="dark"] #viewHome .kpi .spark .hl-s1{stop-color:color-mix(in srgb, var(--mod) 60%, #fff)}
+  :root.v3[data-theme="dark"] #viewHome .kpi:hover{border-color:color-mix(in srgb, var(--mod) 45%, var(--border-strong))}
+  :root.v3[data-theme="dark"] #viewHome .mod:first-child{border-color:color-mix(in srgb, var(--mod) 35%, var(--border))}
+  :root.v3[data-theme="dark"] #viewHome .mod:first-child{
+    background:
+      radial-gradient(520px 240px at 100% 0%, color-mix(in srgb, var(--mod) 18%, transparent), transparent 70%),
+      color-mix(in srgb, var(--surface) 86%, transparent)}
+  /* after the dark tile / first-child borders so the hover tint wins */
+  :root.v3[data-theme="dark"] #viewHome .mod:hover{border-color:color-mix(in srgb, var(--mod) 45%, var(--border-strong))}
+
+  /* ---------- 7. Smaller screens ---------- */
+  @container home (max-width:640px){
+    #viewHome .greet{margin-bottom:20px}
+    #viewHome .sec-head{margin-top:36px; flex-wrap:wrap}
+    #viewHome .sec-head p{margin-left:14px}
+    #viewHome .kpi{padding:14px 14px 0}
+    #viewHome .kpi::before{left:14px; right:14px}
+    #viewHome .kpi-val{font-size:1.5rem; margin:12px 0 6px}
+    #viewHome .kpi .spark{width:calc(100% + 28px); margin:auto -14px 0; height:44px; padding-top:12px}
+    #viewHome .kpi-src{display:none}
+    #viewHome .mod{padding:18px 16px 16px}
+    #viewHome .mod:first-child h3{font-size:1.2rem}
+  }
+  @container home (max-width:420px){
+    #viewHome .kpi-top{font-size:12px; gap:8px}
+    #viewHome .kpi-top .q-ic{width:28px; height:28px; font-size:12px}
+    #viewHome .kpi-val{font-size:1.35rem}
+    #viewHome .sec-head .tag{white-space:normal}
+  }
+}
+
+/* motion: no lifts for people who ask for less movement */
+@media screen and (prefers-reduced-motion: reduce){
+  #viewHome .kpi:hover, #viewHome .mod:hover,
+  #viewHome .greet-actions .btn3:hover{transform:none}
+  #viewHome .q-item:hover .q-go{transform:none}
+}

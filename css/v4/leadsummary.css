@@ -1,0 +1,479 @@
+/* =====================================================================
+   v4 polish: Lead Summary (#viewLeadSummary, built in js/modules/leads.js)
+   Loaded after v3.css. Screen only: every rule sits inside @media screen,
+   so printouts (#printArea, .print-page, @media print) are untouched.
+
+   What it changes
+   1. Local surface tokens (canvas / card / tile) for light and dark
+   2. Solid, crisp cards (no frosted blur, so cards stop looking beige)
+   3. Header card: icon + "Lead Summary" title (CSS only) and the data
+      status pill (#supabaseStatus, previously hidden) as a source line
+   4. Filters card: cleaner multi-select buttons, panel, count pill
+   5. Tab buttons (.la-tab)
+   6. Report card header (tab title + subtitle chip)
+   7. Overview: canvas, KPI cards, change badges, team cards, charts,
+      top-project bars, overseas region tiles, report links
+   8. Matrix tables: colour-only polish (borders, zebra, hover, sticky
+      column edge). No size, padding or font changes, because the print
+      code measures #matrix on screen to fit the printed pages.
+   9. Responsive + reduced motion
+   ===================================================================== */
+
+@media screen {
+
+/* ---------- 1. Local tokens ---------- */
+:root.v3 #viewLeadSummary{
+  --ls-canvas: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
+  --ls-card: var(--surface);
+  --ls-tile: color-mix(in srgb, var(--surface-2) 70%, var(--surface));
+  --ls-line: var(--border);
+  --ls-track: var(--surface-3);
+  --ls-card-shadow: 0 1px 2px rgba(20,22,24,.04), 0 1px 1px rgba(20,22,24,.03);
+  --ls-card-shadow-hover: 0 10px 24px -14px rgba(20,22,24,.22), 0 2px 4px -2px rgba(20,22,24,.06);
+  --ls-good: #0f7a55;
+  --ls-bad: #c0362c;
+}
+:root.v3[data-theme="dark"] #viewLeadSummary{
+  --ls-canvas: color-mix(in srgb, var(--bg) 55%, var(--surface));
+  --ls-card: var(--surface-2);
+  --ls-tile: var(--surface-3);
+  --ls-line: var(--border-strong);
+  --ls-track: #2c3236;
+  --ls-card-shadow: 0 1px 2px rgba(0,0,0,.35);
+  --ls-card-shadow-hover: 0 12px 28px -14px rgba(0,0,0,.75);
+  --ls-good: #4fd1a1;
+  --ls-bad: #ff8a7e;
+}
+
+/* ---------- 2. Solid, crisp cards ---------- */
+.v3 #viewLeadSummary .card{
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid var(--border);
+  box-shadow: var(--ls-card-shadow);
+}
+
+/* back row */
+.v3 #viewLeadSummary > div:first-child > button{
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: var(--ls-card-shadow);
+  transition: border-color .2s var(--ease), color .2s var(--ease);
+}
+.v3 #viewLeadSummary > div:first-child > button:hover{ border-color: var(--border-strong); color: var(--accent) }
+
+/* ---------- 3. Header card ---------- */
+.v3 #viewLeadSummary > .card:not(.la-filters){
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  grid-template-areas: "ic tt act" "ic st act";
+  column-gap: 14px;
+  row-gap: 3px;
+  align-items: center;
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+}
+.v3 #viewLeadSummary > .card:not(.la-filters) > div{ grid-area: act; justify-content: flex-end }
+.v3 #viewLeadSummary > .card:not(.la-filters)::before{
+  content: "";
+  grid-area: ic;
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  /* small bar-chart mark drawn with gradients */
+  background:
+    linear-gradient(var(--accent), var(--accent)) 12px 24px / 4px 8px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 19px 17px / 4px 15px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 26px 12px / 4px 20px no-repeat,
+    var(--accent-soft);
+}
+.v3 #viewLeadSummary > .card:not(.la-filters)::after{
+  content: "Lead Summary";
+  grid-area: tt;
+  align-self: end;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.2rem;
+  line-height: 1.2;
+  letter-spacing: -.015em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* data status pill shown as the source line under the title */
+.v3 #viewLeadSummary #supabaseStatus[hidden]{
+  display: block !important;
+  grid-area: st;
+  align-self: start;
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  padding: 1px 10px 1px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+}
+.v3 #viewLeadSummary #supabaseStatus[hidden] > span{ display: inline-block; vertical-align: middle; position: relative; top: -1px }
+.v3 #viewLeadSummary #supabaseStatus[hidden]:empty{ border: 0; padding: 0; color: var(--ink-muted); font-weight: 500 }
+.v3 #viewLeadSummary #supabaseStatus[hidden]:empty::before{ content: "Leads by month, project, team, campaign and country" }
+.v3 #viewLeadSummary #supabaseStatus.la-pill-ok{ color: #0f6b4b; background: #e3f5ec }
+:root.v3[data-theme="dark"] #viewLeadSummary #supabaseStatus.la-pill-ok{ color: #6ee7b7; background: rgba(16,120,85,.18) }
+
+/* header buttons */
+.v3 #viewLeadSummary > .card:not(.la-filters) .btn-ghost{
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--ink);
+  min-height: 36px;
+  transition: background .2s var(--ease), border-color .2s var(--ease);
+}
+.v3 #viewLeadSummary > .card:not(.la-filters) .btn-ghost:hover{ background: var(--surface-2); border-color: var(--ink-muted) }
+.v3 #viewLeadSummary > .card:not(.la-filters) .btn-primary{ min-height: 36px; box-shadow: var(--shadow-sm) }
+.v3 #viewLeadSummary > .card:not(.la-filters) .btn-primary:hover{ background: var(--primary-hover); filter: none }
+
+/* ---------- 4. Filters card ---------- */
+.v3 #viewLeadSummary > .la-filters{ padding: 16px 18px 18px }
+.v3 #viewLeadSummary > .la-filters > div:first-child{ padding-bottom: 10px }
+.v3 #viewLeadSummary > .la-filters > div:first-child > div:first-child .icon{
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+}
+.v3 #viewLeadSummary #activeRecordCount{
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-variant-numeric: tabular-nums;
+}
+/* field labels only (Month/Project/Team/Campaign), not the dropdown option labels */
+.v3 #viewLeadSummary .la-filters .grid > div > label{ letter-spacing: .1em; font-size: 10.5px }
+
+.v3 #viewLeadSummary .msel-btn{
+  min-height: 40px;
+  padding: .5rem 2rem .5rem .8rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+  transition: border-color .2s var(--ease), background .2s var(--ease), box-shadow .2s var(--ease);
+}
+.v3 #viewLeadSummary .msel-btn::after{
+  content: "";
+  right: .85rem;
+  width: 7px; height: 7px;
+  border-right: 2px solid var(--ink-muted);
+  border-bottom: 2px solid var(--ink-muted);
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform .2s var(--ease);
+}
+.v3 #viewLeadSummary .msel-btn:hover{ border-color: var(--ink-muted) }
+.v3 #viewLeadSummary .msel-btn:focus-visible{
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.v3 #viewLeadSummary .msel-btn.active{
+  border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+.v3 #viewLeadSummary .msel-btn.active::after{ border-color: var(--accent) }
+/* dark: the lightened module colour is a little low-contrast for small text, so use ink */
+:root.v3[data-theme="dark"] #viewLeadSummary .msel-btn.active,
+:root.v3[data-theme="dark"] #viewLeadSummary #activeRecordCount{ color: var(--ink) !important }
+.v3 #viewLeadSummary .msel-btn:has(+ .msel-panel:not(.hidden))::after{ transform: translateY(-25%) rotate(225deg) }
+
+.v3 #viewLeadSummary .msel-panel{
+  top: calc(100% + 6px);
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  font-size: 12.5px;
+  scrollbar-width: thin;
+}
+.v3 #viewLeadSummary .msel-panel label{ padding: 6px 8px; border-radius: 8px; font-weight: 500 }
+.v3 #viewLeadSummary .msel-panel label:hover{ background: var(--surface-2) }
+.v3 #viewLeadSummary .msel-panel label:has(input:checked){ color: var(--ink); font-weight: 700 }
+.v3 #viewLeadSummary .msel-panel input{ width: 15px; height: 15px; min-height: 0 }
+.v3 #viewLeadSummary .msel-panel .only{ font-weight: 700 }
+.v3 #viewLeadSummary .msel-actions{ padding: 4px 8px 8px; margin-bottom: 4px }
+.v3 #viewLeadSummary .msel-actions button{ padding: 2px 0 }
+.v3 #viewLeadSummary .msel-actions button:hover{ text-decoration: underline }
+
+/* ---------- 5. Tabs ---------- */
+.v3 #viewLeadSummary > div:has(> .la-tab){
+  gap: 8px;
+  padding: 2px 2px 6px;
+  scrollbar-width: thin;
+}
+.v3 #viewLeadSummary .la-tab{
+  min-height: 38px;
+  padding: .5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: var(--ls-card-shadow);
+}
+.v3 #viewLeadSummary .la-tab .icon{ color: var(--ink-muted); transition: color .2s var(--ease) }
+.v3 #viewLeadSummary .la-tab:hover{ color: var(--ink); border-color: var(--border-strong); background: var(--surface) }
+.v3 #viewLeadSummary .la-tab:hover .icon{ color: var(--accent) }
+.v3 #viewLeadSummary .la-tab:focus-visible{ outline: 2px solid var(--focus); outline-offset: 2px }
+.v3 #viewLeadSummary .la-tab.active{
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+  box-shadow: var(--shadow-sm);
+}
+.v3 #viewLeadSummary .la-tab.active .icon{ color: inherit }
+
+/* ---------- 6. Report card header ---------- */
+.v3 #viewLeadSummary #la > .card{ border-radius: var(--r-lg) }
+.v3 #viewLeadSummary #la > .card > div:first-child{
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent-soft) 45%, var(--surface)), var(--surface));
+}
+.v3 #viewLeadSummary #la > .card > div:first-child h3{
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+.v3 #viewLeadSummary #la > .card > div:first-child h3 .icon{
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+}
+.v3 #viewLeadSummary #tabSubtitle{
+  border-radius: 999px;
+  padding: 3px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-soft);
+  font-size: 11.5px;
+}
+.v3 #viewLeadSummary #tabSubtitle:empty{ display: none }
+
+/* ---------- 7. Overview ---------- */
+.v3 #la #homeView{
+  background: var(--ls-canvas);
+  padding: 18px;
+  font-size: 12.5px;
+}
+.v3 #la #homeView .card{
+  background: var(--ls-card);
+  border: 1px solid var(--ls-line);
+  border-radius: var(--r);
+  padding: 16px;
+  box-shadow: var(--ls-card-shadow);
+}
+.v3 #la #homeView .card:hover{ box-shadow: var(--ls-card-shadow) }
+.v3 #la #homeView .link-card:hover{ border-color: color-mix(in srgb, var(--accent) 50%, var(--ls-line)); box-shadow: var(--ls-card-shadow-hover) }
+
+/* section headings inside cards */
+.v3 #la #homeView .card h3{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  color: var(--ink-soft);
+}
+.v3 #la #homeView .card h3::before{
+  content: "";
+  width: 8px; height: 8px;
+  border-radius: 2px;
+  background: var(--accent);
+  flex: none;
+}
+
+/* labels + values */
+.v3 #la #homeView .kpi-lbl{ font-size: 11.5px; color: var(--ink-soft); margin-top: 4px }
+.v3 #la #homeView .kpi-lbl.uppercase{ font-size: 10.5px; letter-spacing: .09em; color: var(--ink-soft); margin-top: 0 }
+.v3 #la #homeView .kpi-val{
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  color: var(--ink);
+  margin: 8px 0 2px;
+}
+
+/* KPI row: first grid of the overview */
+.v3 #la #homeView > div > .grid:first-child > .card{ position: relative; overflow: hidden }
+.v3 #la #homeView > div > .grid:first-child > .card .kpi-val{ font-size: 30px }
+.v3 #la #homeView > div > .grid:first-child > .card:first-child{
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent-soft) 85%, var(--ls-card)) 0%, var(--ls-card) 70%);
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--ls-line));
+}
+.v3 #la #homeView > div > .grid:first-child > .card:first-child::before{
+  content: "";
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--accent);
+}
+
+/* up / down change badges (colours are inline in leads.js; made readable here) */
+.v3 #la #homeView .kpi-lbl span[style*="#34d399"],
+.v3 #la #homeView .kpi-lbl span[style*="#f87171"]{
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.v3 #la #homeView .kpi-lbl span[style*="#34d399"]{ color: var(--ls-good) !important; background: color-mix(in srgb, var(--ls-good) 12%, transparent) }
+.v3 #la #homeView .kpi-lbl span[style*="#f87171"]{ color: var(--ls-bad) !important; background: color-mix(in srgb, var(--ls-bad) 11%, transparent) }
+.v3 #la #homeView .kpi-lbl .icon{ font-size: 9px }
+
+/* team cards */
+.v3 #la #homeView .link-card[data-team]{ border-top-width: 3px !important }
+.v3 #la #homeView .link-card[data-team] .kpi-val{ margin-top: 10px }
+
+/* bars (team share + top projects) */
+.v3 #la #homeView .hbar-track{ background: var(--ls-track); height: 8px; border-radius: 999px }
+.v3 #la #homeView .hbar-fill{ border-radius: 999px }
+
+/* top projects rows */
+.v3 #la #homeView .card > div[data-tip]{
+  margin: 0 -8px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  transition: background .15s var(--ease);
+}
+.v3 #la #homeView .card > div[data-tip]:hover{ background: color-mix(in srgb, var(--accent-soft) 70%, transparent) }
+.v3 #la #homeView .card > div[data-tip] > span:first-child{ font-weight: 600; font-size: 11.5px; letter-spacing: .02em }
+
+/* charts */
+.v3 #la #homeView .la-chart{ margin-top: 4px }
+.v3 #la #homeView svg line{ stroke: var(--ls-line) }
+.v3 #la #homeView svg text{ fill: var(--ink-muted) }
+.v3 #la #homeView svg text.la-val{ fill: var(--ink-soft) }
+
+/* nested tiles (overseas regions) */
+.v3 #la #homeView .card .card{
+  background: var(--ls-tile);
+  border-color: transparent;
+  box-shadow: none;
+  padding: 12px 14px;
+}
+.v3 #la #homeView .card .card:hover{ border-color: color-mix(in srgb, var(--accent) 40%, transparent); box-shadow: none }
+.v3 #la #homeView .card .card .kpi-lbl.uppercase{ display: flex; align-items: center; gap: 2px }
+
+/* report links */
+.v3 #la #homeView > div > div:last-child > h3{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 10px;
+  color: var(--ink-soft);
+  letter-spacing: .12em;
+}
+.v3 #la #homeView > div > div:last-child > h3::after{
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--ls-line);
+}
+.v3 #la #homeView .link-card.items-start{ align-items: center; padding: 14px }
+.v3 #la #homeView .link-card.items-start > svg.icon{
+  box-sizing: content-box;
+  width: 16px; height: 16px;
+  padding: 9px;
+  margin-top: 0;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.v3 #la #homeView .link-card.items-start > div{ flex: 1; min-width: 0 }
+.v3 #la #homeView .link-card.items-start > div > div:first-child{ font-size: 12.5px }
+.v3 #la #homeView .link-card.items-start::after{
+  content: "\2192";
+  flex: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  transition: color .2s var(--ease), transform .2s var(--ease);
+}
+.v3 #la #homeView .link-card.items-start:hover::after{ color: var(--accent); transform: translateX(3px) }
+
+/* empty / welcome states */
+.v3 #la #homeView > .card.text-center{ padding: 40px 16px }
+
+/* ---------- 8. Matrix tables (colour only) ---------- */
+.v3 #viewLeadSummary #matrixWrap{ scrollbar-width: thin; background: var(--surface) }
+.v3 #viewLeadSummary #matrixWrap .matrix-table th,
+.v3 #viewLeadSummary #matrixWrap .matrix-table td{ border-color: var(--ls-line) }
+.v3 #viewLeadSummary #matrixWrap .matrix-table thead th{ border-color: color-mix(in srgb, var(--la-head-ink) 16%, var(--la-head)) }
+/* zebra on plain rows (cells with inline colours keep them) */
+.v3 #viewLeadSummary #matrixWrap .matrix-table tbody tr:nth-child(even):not(.section-row):not(.subtotal-row):not(.grand-row):not(.gap-row) > td:not(.future):not([style*="background"]){
+  background-color: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
+}
+.v3 #viewLeadSummary #matrixWrap .matrix-table tbody tr:not(.section-row):not(.subtotal-row):not(.grand-row):not(.gap-row):hover > td:not(.future):not([style*="background"]){
+  background-color: var(--accent-soft);
+}
+/* sticky first column: a crisp edge when the table scrolls sideways */
+.v3 #viewLeadSummary #matrixWrap .matrix-table tbody td.sticky-left-col:not([style*="box-shadow"]){
+  box-shadow: inset -1px 0 0 var(--border-strong);
+}
+.v3 #viewLeadSummary #matrixWrap .grand-row td{ border-color: color-mix(in srgb, var(--accent-ink) 18%, var(--accent)) }
+.v3 #viewLeadSummary #emptyState{ color: var(--ink-soft) }
+
+/* ---------- 9. Responsive ---------- */
+@media (max-width: 767px){
+  .v3 #viewLeadSummary > .card:not(.la-filters){
+    grid-template-columns: auto minmax(0,1fr);
+    grid-template-areas: "ic tt" "ic st" "act act";
+    row-gap: 4px;
+    padding: 14px;
+  }
+  .v3 #viewLeadSummary > .card:not(.la-filters) > div{ justify-content: flex-start; margin-top: 10px }
+  .v3 #viewLeadSummary > .card:not(.la-filters)::before{ width: 40px; height: 40px; background-position: 10px 22px, 17px 15px, 24px 10px, 0 0 }
+  .v3 #viewLeadSummary > .card:not(.la-filters)::after{ font-size: 1.05rem }
+  .v3 #viewLeadSummary > .la-filters{ padding: 14px }
+  .v3 #la #homeView{ padding: 12px }
+  .v3 #la #homeView .card{ padding: 14px }
+  .v3 #la #homeView > div > .grid:first-child > .card .kpi-val{ font-size: 26px }
+  .v3 #viewLeadSummary #la > .card > div:first-child{ padding: 12px 14px }
+}
+@media (max-width: 479px){
+  /* the 420px chart columns would overflow a phone */
+  .v3 #la #homeView .grid[style*="420px"]{ grid-template-columns: minmax(0,1fr) !important }
+  .v3 #la #homeView .grid[style*="320px"]{ grid-template-columns: minmax(0,1fr) !important }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .v3 #viewLeadSummary .msel-btn::after,
+  .v3 #la #homeView .link-card.items-start::after,
+  .v3 #viewLeadSummary .la-tab{ transition: none }
+  .v3 #la #homeView .link-card.items-start:hover::after{ transform: none }
+  .v3 #viewLeadSummary #supabaseStatus .animate-pulse{ animation: none }
+}
+
+} /* end @media screen */

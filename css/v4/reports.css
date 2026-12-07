@@ -1,0 +1,272 @@
+/* =====================================================================
+   v4 polish: report detail pages (#viewReportDetail)
+   Loaded after css/v3.css. A polish layer only, no layout rewrite.
+   What it changes:
+     1. Title card    - soft module-colour corner tint, stronger title, readable eyebrow
+     2. Source note   - status pill with a dot (pulses gently while loading)
+     3. Filters card  - icon badge, cleaner labels, taller selects with one chevron,
+                        nicer date-range trigger, consistent Apply / Download buttons
+     4. Table card    - header bar, pill search box (widens on focus), row count badge
+     5. Table         - opaque sticky header, zebra + hover rows with an accent marker,
+                        sticky first column on wide screens, crisp totals row,
+                        compact density for wide tables (Leads Data Report, 37 cols)
+     6. Date picker   - small touch-ups to #drp (positioning untouched)
+   Everything is inside @media screen so print output is never affected.
+   Uses v3 tokens, so light and dark themes both work. Inside the report
+   section --accent is the module colour (set by .mod-accent in app.css).
+   ===================================================================== */
+
+@media screen {
+
+/* ---------- 1. Title card ---------- */
+.v3 #viewReportDetail > .card.p-6{
+  position:relative; overflow:hidden; isolation:isolate;
+  padding:26px 28px 24px;
+}
+.v3 #viewReportDetail > .card.p-6::before{
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:radial-gradient(520px 180px at 0% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 72%);
+}
+.v3 #viewReportDetail > .card.p-6::after{
+  content:""; position:absolute; left:0; top:22px; bottom:22px; width:3px;
+  border-radius:0 3px 3px 0; background:var(--accent); opacity:.85;
+}
+.v3 #viewReportDetail #v3RepModule{
+  display:inline-flex; align-items:center; gap:8px;
+}
+.v3 #viewReportDetail #v3RepModule::before{
+  content:""; width:14px; height:2px; border-radius:2px; background:currentColor; opacity:.7;
+}
+/* module colours like orange are too light for small text on white: darken for contrast */
+.v3[data-theme="light"] #viewReportDetail #v3RepModule{
+  color:color-mix(in srgb, var(--accent) 60%, #15181a);
+}
+.v3 #viewReportDetail #reportTitle{
+  font-size:clamp(1.35rem, 2vw, 1.65rem)!important; line-height:1.2; letter-spacing:-.02em; color:var(--ink);
+}
+.v3 #viewReportDetail #reportDesc{
+  max-width:72ch; font-size:13.5px; line-height:1.55;
+}
+
+/* ---------- 2. Source note pill ---------- */
+.v3 #viewReportDetail #reportSourceNote{ margin-top:14px; }
+.v3 #viewReportDetail #reportSourceNote .la-pill{
+  gap:7px; padding:4px 11px 4px 9px; font-size:11.5px; font-weight:700; letter-spacing:.01em;
+  border:1px solid color-mix(in srgb, currentColor 30%, transparent);
+  box-shadow:var(--shadow-xs);
+}
+.v3 #viewReportDetail #reportSourceNote .la-pill::before{
+  content:""; width:7px; height:7px; border-radius:50%; flex:none; background:currentColor;
+  box-shadow:0 0 0 3px color-mix(in srgb, currentColor 18%, transparent);
+}
+.v3 #viewReportDetail #reportSourceNote .la-pill-busy::before{ animation:v4RepPulse 1.4s ease-in-out infinite; }
+@keyframes v4RepPulse{ 50%{ opacity:.35; } }
+.v3 #viewReportDetail #reportSourceNote .btn-ghost{ min-height:28px; }
+
+/* ---------- 3. Filters card ---------- */
+.v3 #viewReportDetail > .card.space-y-3{ padding:20px 22px; }
+/* small tinted badge behind the Filters / table icons (box-shadow spread, no layout change) */
+.v3 #viewReportDetail > .card.space-y-3 > div:first-child > div:first-child > .icon,
+.v3 #viewReportDetail > .card.overflow-hidden h3 > .icon{
+  border-radius:4px; margin:0 4px 0 5px;
+  background:color-mix(in srgb, var(--accent) 13%, transparent);
+  box-shadow:0 0 0 5px color-mix(in srgb, var(--accent) 13%, transparent);
+}
+.v3 #viewReportDetail > .card.space-y-3 > div:first-child > div:first-child{
+  color:var(--ink); letter-spacing:.1em;
+}
+.v3 #viewReportDetail > .card.space-y-3 > div:first-child > button{
+  padding:5px 10px; border-radius:var(--r-sm); transition:background .15s, color .15s;
+}
+.v3 #viewReportDetail > .card.space-y-3 > div:first-child > button:hover{
+  background:var(--surface-2); color:var(--ink)!important;
+}
+
+.v3 #viewReportDetail #inlineFilterRow{ gap:14px; padding-top:4px; }
+.v3 #viewReportDetail #inlineFilterRow label{
+  font-size:10.5px!important; font-weight:700; letter-spacing:.1em; color:var(--ink-soft)!important; padding-left:2px;
+}
+.v3 #viewReportDetail #inlineFilterRow select,
+.v3 #viewReportDetail #inlineFilterRow .drp-trigger{
+  min-height:40px; font-size:13px; font-weight:600; color:var(--ink)!important;
+  border-radius:10px!important; box-shadow:var(--shadow-xs);
+  transition:border-color .15s, box-shadow .15s, background-color .15s;
+}
+/* one clean chevron for selects (mid grey reads on both themes) */
+.v3 #viewReportDetail #inlineFilterRow select{
+  -webkit-appearance:none; appearance:none; padding-right:34px!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23858a8e' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important; background-position:right 12px center!important; background-size:12px!important;
+}
+.v3 #viewReportDetail #inlineFilterRow select:hover,
+.v3 #viewReportDetail #inlineFilterRow .drp-trigger:not(.active):hover{
+  border-color:color-mix(in srgb, var(--accent) 45%, var(--border-strong))!important;
+}
+.v3 #viewReportDetail #inlineFilterRow .drp-trigger{ border:1px solid var(--border-strong); padding-left:12px; padding-right:12px; }
+.v3 #viewReportDetail #inlineFilterRow .drp-trigger.active{
+  border-color:var(--accent); color:var(--ink)!important;
+  background:color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+.v3 #viewReportDetail #inlineFilterRow .drp-trigger:focus-visible{
+  outline:2px solid var(--focus); outline-offset:2px;
+}
+
+/* action bar */
+.v3 #viewReportDetail > .card.space-y-3 > div:last-child{ padding-top:14px; }
+.v3 #viewReportDetail #activeFilterSummaryText{ font-size:12.5px; font-weight:600; color:var(--ink-soft)!important; }
+.v3 #viewReportDetail > .card.space-y-3 .btn-ghost,
+.v3 #viewReportDetail > .card.space-y-3 .btn-primary{
+  min-height:38px; font-size:12.5px; border-radius:10px!important;
+  transition:background .15s, box-shadow .2s, transform .15s;
+}
+.v3 #viewReportDetail > .card.space-y-3 .btn-primary{ box-shadow:var(--shadow-sm); padding-left:18px; padding-right:18px; }
+.v3 #viewReportDetail > .card.space-y-3 .btn-primary:hover{ box-shadow:var(--shadow-md); }
+.v3 #viewReportDetail > .card.space-y-3 .btn-ghost .icon{ color:var(--accent); }
+
+/* ---------- 4. Table card header ---------- */
+.v3 #viewReportDetail > .card.overflow-hidden > div:first-child{
+  padding:14px 20px; background:color-mix(in srgb, var(--surface-2) 45%, transparent);
+}
+.v3 #viewReportDetail #tableTitle{ font-family:var(--font-display); font-size:14.5px; font-weight:600; color:var(--ink); letter-spacing:-.01em; }
+.v3 #viewReportDetail #tableSearchInput{
+  min-height:34px; border-radius:999px!important; font-size:12.5px; font-weight:500;
+  padding-left:30px!important; padding-right:12px!important;
+  transition:width .25s var(--ease), border-color .15s, box-shadow .15s;
+}
+.v3 #viewReportDetail #tableSearchInput::placeholder{ color:var(--ink-muted); }
+.v3 #viewReportDetail .card.overflow-hidden .relative > .icon{ left:12px; pointer-events:none; }
+@media (min-width:640px){
+  .v3 #viewReportDetail #tableSearchInput:focus{ width:16rem; }
+}
+.v3 #viewReportDetail #rowCountBadge{
+  font-size:11.5px; font-weight:700; padding:5px 11px; color:var(--ink);
+  background:color-mix(in srgb, var(--accent) 9%, var(--surface));
+  border-color:color-mix(in srgb, var(--accent) 28%, var(--border));
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---------- 5. Table ---------- */
+.v3 #viewReportDetail .card.overflow-hidden .overflow-x-auto{
+  scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent;
+}
+.v3 #viewReportDetail .card.overflow-hidden .overflow-x-auto::-webkit-scrollbar{ width:10px; height:10px; }
+.v3 #viewReportDetail .card.overflow-hidden .overflow-x-auto::-webkit-scrollbar-track{ background:transparent; }
+.v3 #viewReportDetail .card.overflow-hidden .overflow-x-auto::-webkit-scrollbar-thumb{
+  background:var(--border-strong); border-radius:99px; border:2px solid var(--surface);
+}
+.v3 #viewReportDetail .card.overflow-hidden .overflow-x-auto::-webkit-scrollbar-thumb:hover{ background:var(--ink-muted); }
+.v3 #viewReportDetail .card.overflow-hidden .overflow-x-auto::-webkit-scrollbar-corner{ background:transparent; }
+
+.v3 #viewReportDetail #summaryTable{ border-collapse:separate; border-spacing:0; font-variant-numeric:tabular-nums; }
+
+/* header: opaque so rows never show through; line drawn with box-shadow so it stays while sticky */
+.v3 #viewReportDetail #summaryTable thead th{
+  position:sticky; top:0; z-index:2;
+  background:var(--surface-2); color:var(--ink-soft);
+  font-size:11px; font-weight:800; letter-spacing:.07em; text-transform:uppercase;
+  padding-top:13px; padding-bottom:13px; border-bottom:0;
+  box-shadow:inset 0 -1px 0 var(--border-strong);
+}
+.v3 #viewReportDetail #summaryTable thead th:first-child{ color:var(--ink); }
+
+/* body cells carry the backgrounds (opaque) so a sticky first column lines up */
+.v3 #viewReportDetail #summaryTable tbody td{
+  background:var(--surface); color:var(--ink); font-size:13.5px;
+  border-bottom:1px solid color-mix(in srgb, var(--border) 75%, transparent);
+  transition:background-color .12s;
+}
+.v3 #viewReportDetail #summaryTable tbody td.text-right{ font-feature-settings:"tnum" 1, "lnum" 1; }
+.v3 #viewReportDetail #summaryTable tbody td:not(:first-child){ font-weight:500; }
+.v3 #viewReportDetail #summaryTable tbody tr:nth-child(even) > td{
+  background:color-mix(in srgb, var(--surface-2) 55%, var(--surface));
+}
+.v3 #viewReportDetail #summaryTable tbody tr:hover > td{
+  background:color-mix(in srgb, var(--accent) 7%, var(--surface));
+}
+.v3 #viewReportDetail #summaryTable tbody tr:hover > td:first-child:not([colspan]){
+  box-shadow:inset 3px 0 0 var(--accent);
+}
+.v3 #viewReportDetail #summaryTable tbody tr:last-child > td{ border-bottom-color:transparent; }
+
+/* empty state + "show more" rows */
+.v3 #viewReportDetail #summaryTable tbody td[colspan]{
+  background:var(--surface)!important; box-shadow:none!important; font-weight:500;
+}
+.v3 #viewReportDetail #summaryTable tbody tr:only-child > td[colspan]{
+  padding-top:48px; padding-bottom:48px; font-size:14px; color:var(--ink-soft);
+}
+
+/* totals row: tinted, accent rule on top, stays pinned to the bottom of the scroll box */
+.v3 #viewReportDetail #tableFoot{ border-top-width:0; }
+.v3 #viewReportDetail #summaryTable tfoot td{
+  position:sticky; bottom:0; z-index:2;
+  background:color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color:var(--ink); font-family:var(--font-display); font-size:13.5px; font-weight:700;
+  padding-top:15px; padding-bottom:15px;
+  box-shadow:inset 0 2px 0 color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.v3[data-theme="dark"] #viewReportDetail #summaryTable tfoot td{
+  background:color-mix(in srgb, var(--accent) 15%, var(--surface));
+}
+.v3 #viewReportDetail #summaryTable tfoot td:first-child{
+  font-family:var(--font); font-size:11.5px; font-weight:800; letter-spacing:.12em; text-transform:uppercase;
+}
+
+/* sticky first column on wider screens (helps the 37-column Leads Data Report) */
+@media (min-width:768px){
+  .v3 #viewReportDetail #summaryTable thead th:first-child,
+  .v3 #viewReportDetail #summaryTable tbody td:first-child:not([colspan]),
+  .v3 #viewReportDetail #summaryTable tfoot td:first-child{
+    position:sticky; left:0;
+  }
+  .v3 #viewReportDetail #summaryTable tbody td:first-child:not([colspan]){
+    z-index:1; box-shadow:inset -1px 0 0 var(--border);
+  }
+  .v3 #viewReportDetail #summaryTable tbody tr:hover > td:first-child:not([colspan]){
+    box-shadow:inset 3px 0 0 var(--accent), inset -1px 0 0 var(--border);
+  }
+  .v3 #viewReportDetail #summaryTable thead th:first-child{
+    z-index:4; box-shadow:inset 0 -1px 0 var(--border-strong), inset -1px 0 0 var(--border);
+  }
+  .v3 #viewReportDetail #summaryTable tfoot td:first-child{
+    z-index:4; box-shadow:inset 0 2px 0 color-mix(in srgb, var(--accent) 60%, transparent), inset -1px 0 0 var(--border);
+  }
+}
+
+/* wide tables (12+ columns): a touch more compact so more fits on screen */
+.v3 #viewReportDetail #summaryTable:has(thead th:nth-child(12)) :is(th, td){
+  padding-left:14px; padding-right:14px;
+}
+.v3 #viewReportDetail #summaryTable:has(thead th:nth-child(12)) tbody td{
+  padding-top:9px; padding-bottom:9px; font-size:12.5px;
+}
+.v3 #viewReportDetail #summaryTable:has(thead th:nth-child(12)) thead th{ font-size:10.5px; }
+
+/* ---------- 6. Date range picker (#drp) touch-ups ---------- */
+.v3 #drp{ border-color:var(--border-strong); overflow:hidden; }
+.v3 #drp .drp-presets{ background:color-mix(in srgb, var(--surface-2) 55%, var(--surface)); }
+.v3 #drp .drp-preset{ font-size:12.5px; transition:background .12s, color .12s; }
+.v3 #drp .drp-preset.active{ color:var(--ink); box-shadow:inset 3px 0 0 var(--accent); }
+.v3 #drp .drp-day{ transition:background .1s; }
+.v3 #drp .drp-day.start, .v3 #drp .drp-day.end{ font-weight:800; }
+.v3 #drp .drp-foot{ background:color-mix(in srgb, var(--surface-2) 55%, var(--surface)); }
+
+/* ---------- 7. Small screens ---------- */
+@media (max-width:639px){
+  .v3 #viewReportDetail > .card.p-6{ padding:20px 20px 18px; }
+  .v3 #viewReportDetail > .card.space-y-3{ padding:16px; }
+  .v3 #viewReportDetail > .card.overflow-hidden > div:first-child{ padding:12px 14px; }
+  .v3 #viewReportDetail > .card.overflow-hidden > div:first-child > div:last-child{ flex:1 1 100%; }
+  .v3 #viewReportDetail > .card.overflow-hidden > div:first-child .relative{ flex:1 1 auto; }
+  .v3 #viewReportDetail #tableSearchInput{ width:100%; }
+  .v3 #viewReportDetail #summaryTable :is(th, td){ padding-left:14px; padding-right:14px; }
+}
+
+/* ---------- 8. Motion ---------- */
+@media (prefers-reduced-motion: reduce){
+  .v3 #viewReportDetail #reportSourceNote .la-pill-busy::before{ animation:none; }
+  .v3 #viewReportDetail #tableSearchInput,
+  .v3 #viewReportDetail #summaryTable tbody td{ transition:none; }
+}
+
+} /* end @media screen */

@@ -1,0 +1,475 @@
+/* =====================================================================
+   HomeLands Data Center · v4 polish · APP SHELL
+   ---------------------------------------------------------------------
+   Loaded after css/v3.css. A polish layer for the shell only:
+     1. Sidebar     - crisper panel, brand row, search button, section
+                      labels, module rows with coloured icon chips, a
+                      clear tinted active state, nicer sub-report links,
+                      footer card and Collapse button.
+     2. Collapsed   - centred chips, soft text fade-in when expanding.
+     3. Drawer      - mobile/tablet drawer stays working; if the sidebar
+                      was collapsed on desktop the drawer still shows
+                      labels.
+     4. Top bar     - refined breadcrumbs, search pill, icon buttons.
+     5. Ctrl K      - polished command palette (input row, groups,
+                      selected row, footer keys).
+   Rules:
+   - Everything sits inside @media screen, so print output is untouched.
+   - Only v3 tokens are used, so light and dark both work.
+   - No glow, no shine, no new blur: depth comes from hairlines and the
+     existing shadow tokens.
+   ===================================================================== */
+
+@media screen {
+
+/* ---------- 0. Local tokens (shell only) ---------- */
+.v3 .shell{
+  --sh-row-h:40px;
+  --sh-chip:28px;
+  --sh-label:color-mix(in srgb, var(--ink-muted) 65%, var(--ink));   /* small caps labels, >= 4.5:1 */
+  --sh-hair:color-mix(in srgb, var(--border) 85%, transparent);
+}
+
+/* =====================================================================
+   1. SIDEBAR
+   ===================================================================== */
+.v3 .shell > .side{
+  background:color-mix(in srgb, var(--surface) 90%, transparent);
+  border-right:1px solid var(--sh-hair);
+  box-shadow:1px 0 0 color-mix(in srgb, var(--surface) 60%, transparent) inset;
+  padding:14px 12px 12px;
+  gap:4px;
+}
+:root.v3[data-theme="dark"] .shell > .side{
+  background:color-mix(in srgb, var(--surface) 88%, transparent);
+}
+
+/* brand row */
+.v3 .side .side-brand{
+  margin:0 -12px 8px;
+  padding:6px 20px 14px;
+  min-height:56px;
+  border-bottom:1px solid var(--sh-hair);
+  border-radius:0;
+  transition:opacity .2s;
+}
+.v3 .side .side-brand:hover{opacity:.85}
+.v3 .side .side-brand img{height:32px}
+.v3 .side .side-mark{
+  width:40px; height:40px; border-radius:12px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.08), var(--shadow-xs);
+  letter-spacing:-.02em;
+}
+
+/* search button */
+.v3 .side .side-search{
+  height:40px;
+  margin:4px 0 10px;
+  padding:0 8px 0 12px;
+  border-radius:10px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  color:var(--ink-soft);
+  box-shadow:var(--shadow-xs);
+  transition:border-color .2s var(--ease), box-shadow .2s var(--ease), color .2s;
+}
+:root.v3[data-theme="dark"] .side .side-search{background:var(--surface-2)}
+.v3 .side .side-search .icon{font-size:15px; color:var(--ink-muted); transition:color .2s}
+.v3 .side .side-search:hover{border-color:var(--border-strong); color:var(--ink); box-shadow:var(--shadow-sm)}
+.v3 .side .side-search:hover .icon{color:var(--gold)}
+.v3 .side .side-search kbd{font-size:10.5px; padding:1px 6px; background:var(--surface-2); color:var(--ink-soft); border-color:var(--border)}
+:root.v3[data-theme="dark"] .side .side-search kbd{background:var(--surface-3)}
+
+/* scroll area */
+.v3 .side .side-scroll{padding:2px 4px 8px}
+.v3 .side .side-scroll::-webkit-scrollbar{width:6px}
+.v3 .side .side-scroll::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:6px}
+
+/* section label with a trailing hairline */
+.v3 .side .side-label{
+  display:flex; align-items:center; gap:10px;
+  padding:18px 10px 8px;
+  font-size:10.5px; letter-spacing:.16em;
+  color:var(--sh-label);
+}
+.v3 .side .side-label::after{content:""; flex:1; height:1px; background:var(--sh-hair)}
+
+/* module rows */
+.v3 .side .side-link{
+  height:var(--sh-row-h);
+  gap:11px;
+  padding:0 8px 0 7px;
+  margin:1px 0;
+  border-radius:10px;
+  transition:background .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease);
+}
+.v3 .side .side-link.nav-item{font-size:13.5px!important; font-weight:600!important; color:var(--ink-soft)}
+.v3 .side .side-link:focus-visible{outline-offset:-2px}
+
+/* Home gets the brand gold as its colour, so it looks like the other rows */
+.v3 .side .side-link[data-mod=""]{--mod:var(--gold)}
+
+/* coloured icon chip */
+.v3 .side .side-ic,
+.v3 .side .side-link[data-mod=""] .side-ic{
+  width:var(--sh-chip); height:var(--sh-chip);
+  border-radius:8px;
+  font-size:14px;
+  color:var(--mod, var(--ink-soft));
+  background:color-mix(in srgb, var(--mod, var(--ink-soft)) 11%, var(--surface));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--mod, var(--ink-soft)) 18%, transparent);
+  transition:background .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease);
+}
+:root.v3[data-theme="dark"] .side .side-ic,
+:root.v3[data-theme="dark"] .side .side-link[data-mod=""] .side-ic{
+  color:color-mix(in srgb, var(--mod, #aaa) 55%, #fff);
+  background:color-mix(in srgb, var(--mod, #aaa) 20%, var(--surface));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--mod, #aaa) 30%, transparent);
+}
+
+/* hover */
+.v3 .side .side-link:hover,
+.v3 .side .side-link.nav-item:hover{
+  background:color-mix(in srgb, var(--mod, var(--ink)) 6%, var(--surface-2));
+  color:var(--ink);
+}
+.v3 .side .side-link:hover .side-ic{
+  background:color-mix(in srgb, var(--mod, var(--ink-soft)) 17%, var(--surface));
+}
+
+/* active row: soft module tint, hairline, filled chip, edge marker */
+.v3 .side .side-link.active,
+.v3 .side .side-link.nav-item.active{
+  color:var(--ink);
+  background:color-mix(in srgb, var(--mod, var(--gold)) 9%, var(--surface));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--mod, var(--gold)) 20%, transparent), var(--shadow-xs);
+}
+:root.v3[data-theme="dark"] .side .side-link.active{
+  background:color-mix(in srgb, var(--mod, var(--gold)) 16%, var(--surface));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--mod, var(--gold)) 32%, transparent);
+}
+.v3 .side .side-link.active .side-txt{font-weight:700}
+.v3 .side .side-link.active .side-ic{
+  color:#fff;
+  background:var(--mod, var(--gold));
+  box-shadow:inset 0 -1px 0 rgba(0,0,0,.15), 0 1px 2px color-mix(in srgb, var(--mod, var(--gold)) 35%, transparent);
+}
+:root.v3[data-theme="dark"] .side .side-link.active .side-ic{
+  color:#fff;
+  background:color-mix(in srgb, var(--mod, var(--gold)) 85%, #fff);
+  box-shadow:none;
+}
+/* Home (gold) in dark: dark icon on light gold reads better */
+:root.v3[data-theme="dark"] .side .side-link[data-mod=""].active .side-ic{color:#141414; background:var(--gold)}
+.v3 .side .side-link.active::before{
+  /* drawn inside the row: .side-scroll has overflow-x:hidden, so anything
+     left of the row's own box would be clipped */
+  left:0; top:10px; bottom:10px; width:3px;
+  border-radius:0 3px 3px 0;
+  background:var(--mod, var(--gold));
+}
+
+/* count pill */
+.v3 .side .side-count{
+  min-width:22px; text-align:center;
+  font-size:11px; font-weight:700; line-height:18px;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink-soft);
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  transition:background .18s, color .18s, border-color .18s;
+}
+.v3 .side .side-link.active .side-count{
+  color:color-mix(in srgb, var(--mod, var(--gold)) 60%, var(--ink));   /* >= 4.5:1 incl. Calls orange */
+  background:color-mix(in srgb, var(--mod, var(--gold)) 12%, var(--surface));
+  border-color:color-mix(in srgb, var(--mod, var(--gold)) 28%, transparent);
+}
+:root.v3[data-theme="dark"] .side .side-link.active .side-count{
+  color:color-mix(in srgb, var(--mod, var(--gold)) 45%, #fff);
+  background:color-mix(in srgb, var(--mod, var(--gold)) 22%, var(--surface));
+}
+
+/* sub-report links under the open module */
+.v3 .side .side-sub{
+  margin:4px 0 8px 20px;
+  padding-left:12px;
+  border-left:1.5px solid color-mix(in srgb, var(--mod, var(--gold)) 28%, var(--border));
+}
+.v3 .side .side-sub button{
+  position:relative;
+  font-size:12.5px; font-weight:600;
+  color:var(--ink-soft);
+  padding:6px 10px 6px 16px;   /* room for the current-report dot */
+  margin:1px 0;
+  border-radius:8px;
+  transition:background .15s, color .15s;
+}
+.v3 .side .side-sub button:hover{color:var(--ink); background:var(--surface-2)}
+.v3 .side .side-sub button:focus-visible{outline-offset:-2px}
+.v3 .side .side-sub button.current{
+  color:var(--ink); font-weight:700;
+  background:color-mix(in srgb, var(--mod) 10%, var(--surface));
+}
+:root.v3[data-theme="dark"] .side .side-sub button.current{background:color-mix(in srgb, var(--mod) 18%, var(--surface))}
+/* small dot marks the current report; kept inside the button because
+   v3 gives .side-sub button overflow:hidden (for the ellipsis) */
+.v3 .side .side-sub button.current::before{
+  content:""; position:absolute; left:6px; top:50%;
+  width:6px; height:6px; margin-top:-3px; border-radius:50%;
+  background:var(--mod);
+}
+
+/* footer */
+.v3 .side .side-foot{
+  border-top:1px solid var(--sh-hair);
+  padding-top:10px; gap:4px;
+}
+.v3 .side .side-note{
+  margin:0 0 2px;
+  padding:8px 10px;
+  border-radius:10px;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  font-size:11.5px; font-weight:600;
+  color:var(--ink-soft);
+}
+.v3 .side .side-note .dot{
+  width:7px; height:7px; margin:0 4px 0 2px;
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--good) 18%, transparent);
+}
+.v3 .side .side-collapse{color:var(--ink-soft)}
+.v3 .side .side-collapse .side-ic{
+  color:var(--ink-soft);
+  background:transparent;
+  box-shadow:inset 0 0 0 1px var(--border);
+}
+:root.v3[data-theme="dark"] .side .side-collapse .side-ic{color:var(--ink-soft); background:transparent; box-shadow:inset 0 0 0 1px var(--border)}
+.v3 .side .side-collapse:hover{background:var(--surface-2)}
+.v3 .side .side-collapse:hover .side-ic{background:var(--surface); color:var(--ink)}
+
+/* =====================================================================
+   2. COLLAPSED SIDEBAR (desktop)
+   ===================================================================== */
+@media (min-width:1024px){
+  .v3 .shell.collapsed > .side{padding-left:12px; padding-right:12px}
+  .v3 .shell.collapsed .side .side-brand{justify-content:center; padding:6px 0 14px}
+  .v3 .shell.collapsed .side .side-search{justify-content:center; padding:0; width:40px; margin:4px auto 10px}
+  .v3 .shell.collapsed .side .side-link{justify-content:center; padding:0; width:40px; margin:2px auto}
+  .v3 .shell.collapsed .side .side-label{display:block!important; height:1px; padding:0; margin:12px 6px; font-size:0}
+  .v3 .shell.collapsed .side .side-label::after{display:none}
+  .v3 .shell.collapsed .side .side-note{justify-content:center; padding:10px 0; background:transparent; border-color:transparent}
+  .v3 .shell.collapsed .side .side-note .dot{margin:0}
+  .v3 .shell.collapsed .side .side-link.active::before{left:0}
+}
+/* expanding: labels fade in instead of popping */
+.v3 .side .side-txt,
+.v3 .side .side-count,
+.v3 .side .side-search span,
+.v3 .side .side-note span{animation:v4ShellFade .28s var(--ease) both}
+@keyframes v4ShellFade{from{opacity:0; transform:translateX(-4px)}}
+
+/* =====================================================================
+   3. MOBILE / TABLET DRAWER (< 1024px)
+   ===================================================================== */
+@media (max-width:1023px){
+  .v3 .shell > .side{
+    background:var(--surface);
+    border-right:1px solid var(--border);
+    box-shadow:var(--shadow-lg);
+    border-radius:0 var(--r-lg) var(--r-lg) 0;
+    width:min(288px, 86vw);
+  }
+  /* the dark translucent rule above is more specific; keep the drawer solid */
+  :root.v3[data-theme="dark"] .shell > .side{background:var(--surface)}
+  .v3 .side .side-link{height:44px}          /* bigger tap targets */
+  .v3 .side .side-sub button{padding:9px 10px 9px 16px}
+
+  /* a sidebar collapsed on desktop must still show labels in the drawer */
+  .v3 .shell.collapsed .side .side-brand img{display:block!important}
+  .v3 .shell.collapsed .side .side-mark{display:none!important}
+  .v3 .shell.collapsed .side .side-brand{justify-content:flex-start; padding:6px 20px 14px}
+  .v3 .shell.collapsed .side .side-txt,
+  .v3 .shell.collapsed .side .side-search span{display:block!important}
+  .v3 .shell.collapsed .side .side-count,
+  .v3 .shell.collapsed .side .side-search kbd{display:inline-block!important}
+  .v3 .shell.collapsed .side .side-note span{display:inline!important}
+  .v3 .shell.collapsed .side .side-label{display:flex!important; height:auto; margin:0; padding:18px 10px 8px; font-size:10.5px; background:transparent}
+  .v3 .shell.collapsed .side .side-link.active + .side-sub{display:block!important}
+  .v3 .shell.collapsed .side .side-link,
+  .v3 .shell.collapsed .side .side-search{justify-content:flex-start; padding:0 8px 0 7px}
+  .v3 .shell.collapsed .side .side-search{padding:0 8px 0 12px}
+}
+
+/* =====================================================================
+   4. TOP BAR
+   ===================================================================== */
+.v3 .main-col > .top{
+  background:color-mix(in srgb, var(--bg) 78%, transparent);
+  border-bottom:1px solid var(--sh-hair);
+  box-shadow:0 1px 0 color-mix(in srgb, var(--surface) 50%, transparent);
+  gap:10px;
+}
+
+/* breadcrumbs */
+.v3 .top .crumbs{gap:2px; font-size:13.5px}
+.v3 .top .crumbs button{
+  color:var(--ink-soft);
+  padding:5px 9px;
+  border-radius:8px;
+  transition:background .15s, color .15s;
+}
+.v3 .top .crumbs button:hover{color:var(--ink); background:color-mix(in srgb, var(--surface) 85%, transparent); box-shadow:inset 0 0 0 1px var(--border)}
+.v3 .top .crumbs .sep{display:inline-grid; place-items:center; font-size:9px; color:var(--ink-muted); opacity:.8; padding:0 1px}
+.v3 .top .crumbs .here{
+  color:var(--ink);
+  font-family:var(--font-display);
+  font-weight:600;
+  letter-spacing:-.01em;
+  font-size:14.5px;
+  padding:5px 8px;
+}
+
+/* search pill */
+.v3 .top .top-search{
+  height:40px;
+  width:min(360px, 34vw);
+  padding:0 7px 0 14px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  color:var(--ink-soft);
+  box-shadow:var(--shadow-xs);
+  transition:border-color .2s var(--ease), box-shadow .2s var(--ease), color .2s;
+}
+.v3 .top .top-search .icon{font-size:15px; color:var(--ink-muted); transition:color .2s}
+.v3 .top .top-search:hover{border-color:var(--border-strong); color:var(--ink); box-shadow:var(--shadow-sm)}
+.v3 .top .top-search:hover .icon{color:var(--gold)}
+.v3 .top .top-search kbd{font-size:10.5px; padding:2px 7px; border-radius:999px; background:var(--surface-2); color:var(--ink-soft); border-color:var(--border)}
+:root.v3[data-theme="dark"] .top .top-search{background:var(--surface-2)}
+:root.v3[data-theme="dark"] .top .top-search kbd{background:var(--surface-3)}
+
+/* icon buttons (menu, star, theme) */
+.v3 .top .top-btn{
+  width:40px; height:40px;
+  border-radius:12px;
+  color:var(--ink-soft);
+  background:color-mix(in srgb, var(--surface) 70%, transparent);
+  border:1px solid var(--border);
+  transition:background .18s var(--ease), color .18s, border-color .18s, box-shadow .18s;
+}
+.v3 .top .top-btn:hover{background:var(--surface); border-color:var(--border-strong); color:var(--ink); box-shadow:var(--shadow-sm)}
+.v3 .top .top-btn:active, .v3 .top .top-search:active{transform:translateY(1px)}
+.v3 .top .top-btn .icon{font-size:16px}
+.v3 .top .top-btn.pinned{
+  color:var(--gold);
+  background:var(--gold-soft);
+  border-color:color-mix(in srgb, var(--gold) 35%, transparent);
+}
+.v3 .top .top-btn.pinned:hover{background:var(--gold-soft); border-color:color-mix(in srgb, var(--gold) 55%, transparent)}
+
+@media (max-width:1023px){
+  .v3 .main-col > .top{padding:0 14px; gap:8px}
+  .v3 .top .top-search{width:40px; padding:0; justify-content:center; border-radius:12px; margin-left:auto}
+  .v3 .top .crumbs .here{font-size:14px}
+}
+@media (max-width:480px){
+  .v3 .top .crumbs button{padding:5px 6px}
+}
+
+/* =====================================================================
+   5. CTRL K COMMAND PALETTE
+   ===================================================================== */
+.v3 .cmdk{padding-top:11vh}
+.v3 .cmdk .cmdk-scrim{background:var(--scrim)}
+.v3 .cmdk .cmdk-box{
+  width:min(660px, 100%);
+  border-radius:var(--r-lg);
+  border:1px solid var(--border-strong);
+  box-shadow:var(--shadow-lg), 0 0 0 1px color-mix(in srgb, var(--surface) 40%, transparent);
+}
+/* thin gold edge on top: brand cue, no glow */
+.v3 .cmdk .cmdk-box::before{
+  content:""; position:absolute; left:0; right:0; top:0; height:2px; z-index:1;
+  background:linear-gradient(90deg, transparent, var(--gold-bright) 30%, var(--gold) 70%, transparent);
+  opacity:.85; pointer-events:none;
+}
+
+/* input row */
+.v3 .cmdk .cmdk-in{padding:0 14px 0 18px; gap:12px; border-bottom:1px solid var(--border)}
+.v3 .cmdk .cmdk-in > .icon{font-size:18px; color:var(--gold)}
+.v3 .cmdk #cmdkInput{height:60px; font-size:16.5px; font-weight:500}
+.v3 .cmdk #cmdkInput::placeholder{color:var(--ink-muted); opacity:1}
+.v3 .cmdk .cmdk-in kbd{font-size:10.5px; background:var(--surface-2); color:var(--ink-soft); border-color:var(--border)}
+
+/* list */
+.v3 .cmdk .cmdk-list{padding:6px 8px 10px}
+.v3 .cmdk .cmdk-group{
+  display:flex; align-items:center; gap:10px;
+  font-size:10.5px; letter-spacing:.16em;
+  color:var(--sh-label, var(--ink-soft));
+  padding:14px 10px 6px;
+}
+.v3 .cmdk .cmdk-group::after{content:""; flex:1; height:1px; background:var(--border)}
+.v3 .cmdk .cmdk-item{
+  position:relative;
+  gap:12px;
+  padding:8px 12px 8px 10px;
+  margin:1px 0;
+  border-radius:12px;
+  transition:background .12s, box-shadow .12s;
+}
+.v3 .cmdk .cmdk-item .q-ic{
+  width:34px; height:34px; border-radius:10px; font-size:14px;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--mod) 18%, transparent);
+}
+.v3 .cmdk .cmdk-item .q-txt b{font-weight:700; font-size:13.5px}
+.v3 .cmdk .cmdk-item .q-txt small{color:var(--ink-soft); font-size:12px}
+.v3 .cmdk .cmdk-item.sel{
+  background:var(--surface-2);
+  box-shadow:inset 0 0 0 1px var(--border);
+}
+.v3 .cmdk .cmdk-item.sel::before{
+  content:""; position:absolute; left:0; top:10px; bottom:10px; width:3px;
+  border-radius:0 3px 3px 0; background:var(--gold);
+}
+.v3 .cmdk .cmdk-item.sel .q-go{
+  color:var(--ink-soft);
+  font-size:13px;
+}
+.v3 .cmdk .cmdk-item:focus-visible{outline-offset:-2px}
+.v3 .cmdk .cmdk-item.soon{opacity:.6}
+.v3 .cmdk .cmdk-item mark{
+  background:color-mix(in srgb, var(--gold-bright) 30%, transparent);
+  box-shadow:inset 0 -1.5px 0 color-mix(in srgb, var(--gold) 70%, transparent);
+  border-radius:3px; padding:0 1px;
+}
+.v3 .cmdk .cmdk-empty{padding:44px 16px; font-size:13.5px; color:var(--ink-soft)}
+
+/* footer keys */
+.v3 .cmdk .cmdk-foot{
+  gap:18px; padding:10px 18px;
+  font-size:11.5px; font-weight:600;
+  color:var(--ink-soft);
+  background:color-mix(in srgb, var(--surface-2) 70%, var(--surface));
+}
+.v3 .cmdk .cmdk-foot kbd{min-width:22px; text-align:center; font-size:10.5px; padding:1px 5px; background:var(--surface); color:var(--ink-soft); box-shadow:0 1px 0 var(--border-strong)}
+
+@media (max-width:640px){
+  .v3 .cmdk{padding:12px 10px}
+  .v3 .cmdk .cmdk-box{max-height:calc(100dvh - 24px); border-radius:var(--r)}
+  .v3 .cmdk #cmdkInput{height:54px; font-size:16px}   /* 16px avoids iOS zoom */
+  .v3 .cmdk .cmdk-foot{display:none}
+}
+
+/* =====================================================================
+   Reduced motion
+   ===================================================================== */
+@media (prefers-reduced-motion: reduce){
+  .v3 .side .side-txt,
+  .v3 .side .side-count,
+  .v3 .side .side-search span,
+  .v3 .side .side-note span{animation:none}
+  .v3 .side *, .v3 .top *, .v3 .cmdk *{transition:none!important}
+  .v3 .top .top-btn:active, .v3 .top .top-search:active{transform:none}
+}
+
+} /* end @media screen */
