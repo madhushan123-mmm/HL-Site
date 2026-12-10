@@ -5,24 +5,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>HomeLands Data Center</title>
-<link rel="stylesheet" href="css/base.css?v=3">
+<link rel="stylesheet" href="css/base.css?v=4">
 </head>
 <body class="font-sans">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=6">
+<link rel="stylesheet" href="css/app.css?v=7">
 <link rel="stylesheet" href="css/modules/adset.css">
 <!-- v3: 2026 app shell (loaded last, so it restyles everything above) -->
-<link rel="stylesheet" href="css/v3.css?v=3">
+<link rel="stylesheet" href="css/v3.css?v=4">
 <!-- v4: polish, one file per area (loaded last) -->
-<link rel="stylesheet" href="css/v4/shell.css?v=1">
-<link rel="stylesheet" href="css/v4/home.css?v=1">
-<link rel="stylesheet" href="css/v4/modules.css?v=1">
-<link rel="stylesheet" href="css/v4/reports.css?v=1">
-<link rel="stylesheet" href="css/v4/leadsummary.css?v=1">
-<link rel="stylesheet" href="css/v4/adset.css?v=1">
+<link rel="stylesheet" href="css/v4/shell.css?v=3">
+<link rel="stylesheet" href="css/v4/home.css?v=2">
+<link rel="stylesheet" href="css/v4/modules.css?v=2">
+<link rel="stylesheet" href="css/v4/reports.css?v=2">
+<link rel="stylesheet" href="css/v4/leadsummary.css?v=3">
+<link rel="stylesheet" href="css/v4/adset.css?v=2">
 <link rel="stylesheet" href="css/v4/a11y.css?v=1">
+<link rel="stylesheet" href="css/v4/polish.css?v=1">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -153,7 +154,6 @@
           <article class="tile b-photo">
             <div class="hero-media" data-photo="0"></div>
             <div class="b-photo-cap">
-              <div class="eyebrow">Home Lands · Data Center</div>
               <h2>Every lead, call and customer in one place</h2>
               <p id="v3PhotoNote">Reports for all our projects, ready to download.</p>
             </div>
@@ -283,12 +283,12 @@
 <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none" style="right:max(1.25rem, env(safe-area-inset-right,0px))"></div>
 
 <!-- shared code: sample data, filter helpers and the module list -->
-<script src="images/photos.js?v=3"></script>
+<script src="images/photos.js?v=4"></script>
 <!-- Lead module data (Lead Summary + Leads Data Report), built from Excel/Report.xlsx by "Excel/Update lead data.bat" -->
 <script src="data/leads-excel.js"></script>
 <script src="js/core.js"></script>
 <!-- one file per module -->
-<script src="js/modules/leads.js?v=4"></script>
+<script src="js/modules/leads.js?v=5"></script>
 <script src="js/modules/calls.js"></script>
 <script src="js/modules/relevancy.js"></script>
 <script src="js/modules/customers.js"></script>
@@ -296,7 +296,7 @@
 <script src="js/modules/event.js"></script>
 <script src="js/modules/adset.js"></script>
 <!-- the site itself: navigation, report pages, tables, Excel -->
-<script src="js/app.js?v=4"></script>
+<script src="js/app.js?v=5"></script>
 <!-- v3: sidebar, Home page, breadcrumbs, pins, recents and Ctrl K search -->
 <script src="js/v3.js?v=4"></script>
 <script src="js/v4/home-live.js?v=1"></script>
